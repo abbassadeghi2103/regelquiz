@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1663B5">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Karate Regelquiz – WKF 2026</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{
+  color-scheme: light;
+  --paper:#F2F5F9;
+  --surface:#FFFFFF;
+  --ink:#141A26;
+  --muted:#5A6478;
+  --line:#D6DCE6;
+  --mat:#1663B5;
+  --aka:#D4202C;
+  --aka-soft:#FBE7E8;
+  --ao:#1E3A9E;
+  --ao-soft:#E5EAF8;
+  --ok:#17804A;
+  --ok-soft:#E3F4EA;
+  --bad:#C0262F;
+  --bad-soft:#FBE6E7;
+  --accent:var(--aka);
+  --accent-soft:var(--aka-soft);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --paper:#0D1524;
+    --surface:#162036;
+    --ink:#EDF1F7;
+    --muted:#9AA6BC;
+    --line:#2A3752;
+    --mat:#3B82D6;
+    --aka:#F0525B;
+    --aka-soft:#3A1C24;
+    --ao:#7C9BF2;
+    --ao-soft:#1C2850;
+    --ok:#4CC98A;
+    --ok-soft:#173528;
+    --bad:#F0626A;
+    --bad-soft:#3A1C22;
+  }
+}
+body.kumite{ --accent:var(--ao); --accent-soft:var(--ao-soft); }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family: Roboto, "Segoe UI", system-ui, -apple-system, sans-serif;
+  background:var(--paper); color:var(--ink);
+  line-height:1.45; -webkit-tap-highlight-color:transparent;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--mat);outline-offset:2px}
+.screen{display:none;min-height:100%;max-width:560px;margin:0 auto;padding:20px 18px calc(110px + env(safe-area-inset-bottom))}
+.screen.active{display:block}
+
+/* HOME */
+.brand{display:flex;align-items:center;gap:14px;margin:12px 0 22px}
+.brand svg{flex:none}
+.brand h1{font-size:1.75rem;font-weight:900;letter-spacing:-.02em;line-height:1.05}
+.brand p{color:var(--muted);font-size:.92rem;margin-top:3px}
+.intro{font-size:1rem;color:var(--muted);margin-bottom:22px;max-width:46ch}
+
+.belt{
+  display:block;width:100%;text-align:left;border:1px solid var(--line);
+  background:var(--surface);border-radius:14px;margin-bottom:14px;overflow:hidden;
+  transition:transform .12s ease;
+}
+.belt:active{transform:scale(.985)}
+.belt .band{height:22px;position:relative}
+.belt .band::after{ /* knot */
+  content:"";position:absolute;left:50%;top:-4px;width:30px;height:30px;
+  transform:translateX(-50%);border-radius:6px;background:inherit;
+  box-shadow:0 0 0 3px var(--surface);
+}
+.belt.kata .band{background:var(--aka)}
+.belt.kumite .band{background:var(--ao)}
+.belt .body{padding:16px 18px 18px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+.belt h2{font-size:1.6rem;font-weight:900;letter-spacing:-.01em}
+.belt.kata h2{color:var(--aka)}
+.belt.kumite h2{color:var(--ao)}
+.belt .sub{color:var(--muted);font-size:.9rem;margin-top:2px}
+.belt .best{font-size:.85rem;color:var(--muted);text-align:right;white-space:nowrap}
+.belt .best strong{display:block;font-size:1.25rem;color:var(--ink)}
+
+.len{margin:22px 0 8px;font-weight:700;font-size:.95rem}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;padding:11px 0;border-radius:9px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+
+details{margin-top:26px;border-top:1px solid var(--line);padding-top:16px}
+summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+summary::after{content:"+";font-weight:400;font-size:1.3rem;line-height:1}
+details[open] summary::after{content:"–"}
+details ol{margin:12px 0 0 20px;color:var(--muted)}
+details li{margin-bottom:6px}
+.source{margin-top:18px;font-size:.8rem;color:var(--muted)}
+
+/* QUIZ */
+.topbar{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.iconbtn{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--surface);font-size:1.3rem;line-height:1;flex:none}
+.topbar .mode{font-weight:900;font-size:1.15rem;color:var(--accent)}
+.topbar .count{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-bottom:24px}
+.progress i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s ease}
+
+.q-en{font-size:1.28rem;font-weight:700;line-height:1.3;letter-spacing:-.005em}
+.q-da{font-size:1rem;color:var(--muted);font-style:italic;margin-top:8px;padding-left:12px;border-left:3px solid var(--accent)}
+.opts{margin-top:22px;display:grid;gap:10px}
+.opt{
+  display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;
+  background:var(--surface);border:2px solid var(--line);border-radius:12px;padding:13px 14px;
+}
+.opt .letter{
+  flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:.9rem;background:var(--paper);border:1px solid var(--line);
+}
+.opt .t-en{font-weight:600;display:block}
+.opt .t-da{display:block;color:var(--muted);font-size:.88rem;font-style:italic;margin-top:2px}
+.opt:not(:disabled):active{border-color:var(--accent)}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--ok);background:var(--ok-soft)}
+.opt.correct .letter{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--bad-soft)}
+.opt.wrong .letter{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.dim{opacity:.55}
+
+.feedback{margin-top:18px;border-radius:12px;padding:16px;display:none}
+.feedback.show{display:block;animation:pop .22s ease}
+.feedback.ok{background:var(--ok-soft);border:1px solid var(--ok)}
+.feedback.bad{background:var(--bad-soft);border:1px solid var(--bad)}
+.feedback h3{font-size:1.05rem;margin-bottom:6px}
+.feedback.ok h3{color:var(--ok)}
+.feedback.bad h3{color:var(--bad)}
+.feedback .e-en{font-size:.95rem}
+.feedback .e-da{font-size:.92rem;color:var(--muted);font-style:italic;margin-top:6px}
+.feedback .ref{display:inline-block;margin-top:10px;font-size:.8rem;font-weight:700;color:var(--muted)}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.dock{
+  position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,var(--paper) 70%,transparent);display:none;
+}
+.dock.show{display:block}
+.primary{
+  display:block;width:100%;max-width:524px;margin:0 auto;border:0;border-radius:12px;
+  padding:16px;font-weight:800;font-size:1.05rem;background:var(--accent);color:#fff;
+}
+.secondary{
+  display:block;width:100%;border:2px solid var(--line);border-radius:12px;background:var(--surface);
+  padding:14px;font-weight:700;margin-top:10px;
+}
+
+/* RESULT */
+.score{margin:30px 0 6px;font-size:4.2rem;font-weight:900;letter-spacing:-.03em;line-height:1;color:var(--accent);font-variant-numeric:tabular-nums}
+.score small{font-size:1.6rem;color:var(--muted);font-weight:700}
+.verdict{font-size:1.2rem;font-weight:700;margin-bottom:4px}
+.verdict-da{color:var(--muted);margin-bottom:24px}
+.review h3{font-size:1rem;margin:26px 0 10px}
+.miss{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.miss .mq{font-weight:600}
+.miss .ma{margin-top:6px;color:var(--ok);font-weight:600;font-size:.93rem}
+.miss .mr{font-size:.8rem;color:var(--muted);margin-top:4px}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen active" aria-labelledby="appTitle">
+  <div class="brand">
+    <svg width="56" height="56" viewBox="0 0 56 56" aria-hidden="true">
+      <rect width="56" height="56" rx="10" fill="var(--mat)"/>
+      <rect x="10" y="10" width="36" height="36" fill="var(--aka)"/>
+      <rect x="15" y="15" width="26" height="26" fill="var(--mat)"/>
+    </svg>
+    <div>
+      <h1 id="appTitle">Karate Regelquiz</h1>
+      <p>WKF-reglerne gældende fra 1.1.2026</p>
+    </div>
+  </div>
+  <p class="intro">Vælg kata eller kumite. Spørgsmålene er på engelsk med dansk oversættelse, og hvert svar forklares med henvisning til reglerne.</p>
+
+  <button class="belt kata" data-mode="kata">
+    <div class="band"></div>
+    <div class="body">
+      <div><h2>Kata</h2><div class="sub" id="kataCount"></div></div>
+      <div class="best">Bedste<strong id="kataBest">–</strong></div>
+    </div>
+  </button>
+  <button class="belt kumite" data-mode="kumite">
+    <div class="band"></div>
+    <div class="body">
+      <div><h2>Kumite</h2><div class="sub" id="kumiteCount"></div></div>
+      <div class="best">Bedste<strong id="kumiteBest">–</strong></div>
+    </div>
+  </button>
+
+  <p class="len" id="lenLabel">Antal spørgsmål pr. runde</p>
+  <div class="seg" role="group" aria-labelledby="lenLabel">
+    <button data-len="10" aria-pressed="true">10</button>
+    <button data-len="20" aria-pressed="false">20</button>
+    <button data-len="all" aria-pressed="false">Alle</button>
+  </div>
+
+  <details>
+    <summary>Læg appen på din Android-telefon</summary>
+    <ol>
+      <li>Åbn appens webadresse i Chrome på telefonen.</li>
+      <li>Tryk på menuen (de tre prikker øverst til højre).</li>
+      <li>Vælg <strong>Føj til startskærm</strong> og bekræft.</li>
+    </ol>
+    <p class="source">Appen virker uden internet, når den først er åbnet.</p>
+  </details>
+  <p class="source">Kilder: WKF Kata Competition Rules 2026 og WKF's officielle studieguide til Kumite-reglerne 2026. Ved tvivl gælder den officielle regelbog på wkf.net.</p>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz" class="screen" aria-live="polite">
+  <div class="topbar">
+    <button class="iconbtn" id="quitBtn" aria-label="Afslut runden">×</button>
+    <span class="mode" id="modeName">Kata</span>
+    <span class="count" id="counter">1 / 10</span>
+  </div>
+  <div class="progress"><i id="bar"></i></div>
+  <p class="q-en" id="qEn"></p>
+  <p class="q-da" id="qDa" lang="da"></p>
+  <div class="opts" id="opts"></div>
+  <div class="feedback" id="feedback" role="status">
+    <h3 id="fbTitle"></h3>
+    <p class="e-en" id="eEn"></p>
+    <p class="e-da" id="eDa" lang="da"></p>
+    <span class="ref" id="ref"></span>
+  </div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="screen">
+  <div class="score" id="score"></div>
+  <p class="verdict" id="verdict"></p>
+  <p class="verdict-da" id="verdictDa"></p>
+  <button class="primary" id="againBtn">Prøv en ny runde</button>
+  <button class="secondary" id="homeBtn">Tilbage til forsiden</button>
+  <div class="review" id="review"></div>
+</section>
+
+<div class="dock" id="dock"><button class="primary" id="nextBtn">Næste spørgsmål</button></div>
+
+<script>
+/* Each question: q (EN), d (DA), o = options [EN, DA] with the CORRECT answer first
+   (they are shuffled at runtime), e/ed = explanation EN/DA, r = rule reference. */
+const KATA = [
+{q:"What are the dimensions of the Kata competition area, not counting the safety area?",d:"Hvad er målene på kata-konkurrenceområdet, når sikkerhedszonen ikke tælles med?",
+o:[["8 × 8 metres","8 × 8 meter"],["10 × 10 metres","10 × 10 meter"],["6 × 6 metres","6 × 6 meter"],["12 × 12 metres","12 × 12 meter"]],
+e:"The area is an 8 m square measured from the outside, with a 2 m safety area on each side, which makes 12 m in total.",ed:"Området er et kvadrat på 8 m målt udefra med 2 m sikkerhedszone på hver side, i alt 12 m.",r:"Art. 1.1"},
+
+{q:"In a Kata bout, who performs first?",d:"Hvem udfører sin kata først i en kata-kamp?",
+o:[["AKA (red)","AKA (rød)"],["AO (blue)","AO (blå)"],["The higher-ranked athlete","Den højest rangerede atlet"],["The athlete chosen by the Chief Judge","Den atlet, som overdommeren vælger"]],
+e:"The athlete or team designated AKA always performs first. The colours themselves are decided by random draw.",ed:"Atleten eller holdet med AKA starter altid. Farverne fordeles ved lodtrækning.",r:"Art. 3.1.2–3.1.3"},
+
+{q:"Which scoring scale do the judges use for a Kata performance?",d:"Hvilken pointskala bruger dommerne til en kata-præstation?",
+o:[["5.0 to 10.0 in steps of 0.1","5,0 til 10,0 i trin af 0,1"],["0 to 10 in steps of 0.5","0 til 10 i trin af 0,5"],["1 to 10 in whole numbers","1 til 10 i hele tal"],["6.0 to 10.0 in steps of 0.2","6,0 til 10,0 i trin af 0,2"]],
+e:"5.0 is the lowest score for a kata accepted as performed, and 10.0 is a perfect performance. Scores move in increments of 0.1.",ed:"5,0 er laveste score for en godkendt kata, og 10,0 er en perfekt præstation. Der gives point i trin af 0,1.",r:"Art. 5.4.1"},
+
+{q:"Which score indicates a disqualification?",d:"Hvilken score betyder diskvalifikation?",
+o:[["0.0","0,0"],["5.0","5,0"],["1.0","1,0"],["4.9","4,9"]],
+e:"A disqualification is shown with a score of 0.0. Anything accepted as performed gets at least 5.0.",ed:"Diskvalifikation vises med 0,0. En kata, der godkendes som udført, får mindst 5,0.",r:"Art. 5.4.1 / 5.5.3"},
+
+{q:"According to the scoring guideline, what does a score of 8.4 mean?",d:"Hvad betyder en score på 8,4 ifølge retningslinjerne?",
+o:[["Very good","Meget god"],["Excellent","Fremragende"],["Good","God"],["Acceptable","Acceptabel"]],
+e:"8.0–8.9 is Very good. 9.0–9.9 is Excellent, 7.0–7.9 is Good, and 6.0–6.9 is Acceptable.",ed:"8,0–8,9 er Meget god. 9,0–9,9 er Fremragende, 7,0–7,9 er God, og 6,0–6,9 er Acceptabel.",r:"Art. 5.5.3"},
+
+{q:"How long does an athlete have from the name appearing on the monitor until the first move after the bow?",d:"Hvor lang tid har atleten, fra navnet vises på skærmen, til den første bevægelse efter hilsenen?",
+o:[["35 seconds","35 sekunder"],["20 seconds","20 sekunder"],["30 seconds","30 sekunder"],["60 seconds","60 sekunder"]],
+e:"The countdown allows 35 seconds. Going over this counts as time wasting, which is a foul.",ed:"Nedtællingen giver 35 sekunder. Overskrides tiden, er det tidsspilde, som er en fejl.",r:"Art. 6.6 / 5.7.9"},
+
+{q:"When must the athlete announce the name of the Kata?",d:"Hvornår skal atleten annoncere katanavnet?",
+o:[["After the bow, just before starting","Efter hilsenen, lige før start"],["Before the bow","Før hilsenen"],["After finishing the Kata","Efter kataen er færdig"],["Never, the Runner announces it","Aldrig, det gør løberen"]],
+e:"The kata name is announced after the bow. Announcing it before the bow instead of after is listed as a foul.",ed:"Katanavnet siges efter hilsenen. At sige det før hilsenen er en fejl.",r:"Art. 6.7 / 5.7.1"},
+
+{q:"What is the maximum number of different Kata required to complete a (senior) competition?",d:"Hvad er det største antal forskellige kataer, der kræves for at gennemføre en konkurrence (senior)?",
+o:[["5","5"],["3","3"],["4","4"],["6","6"]],
+e:"An athlete or team performs a different kata for each round, but never more than five different kata are required.",ed:"Der skal udføres en ny kata i hver runde, men der kræves aldrig mere end fem forskellige.",r:"Art. 5.2.1"},
+
+{q:"How often may the same Kata be performed by one athlete in a competition?",d:"Hvor ofte må den samme kata udføres af én atlet i en konkurrence?",
+o:[["At most twice, and never twice in a row","Højst to gange og aldrig to gange i træk"],["Only once","Kun én gang"],["As often as desired","Så ofte man vil"],["Up to three times","Op til tre gange"]],
+e:"No kata may be performed more than twice in a competition, and a kata can never be repeated in two consecutive rounds.",ed:"Ingen kata må udføres mere end to gange, og den må aldrig gentages i to runder i træk.",r:"Art. 5.2.1"},
+
+{q:"For athletes under 14, what is the maximum number of different Kata required?",d:"Hvad er det største antal forskellige kataer, der kræves for atleter under 14 år?",
+o:[["4","4"],["5","5"],["3","3"],["2","2"]],
+e:"Under-14 athletes need no more than four kata. The repetition rule then applies from the fifth round.",ed:"Atleter under 14 skal højst bruge fire kataer. Reglen om gentagelse gælder så fra femte runde.",r:"Art. 5.2.2"},
+
+{q:"What is the total time allowed for Kata and Bunkai combined in Team medal matches?",d:"Hvor lang tid er der i alt til kata og bunkai i holdkampe om medaljer?",
+o:[["5 minutes","5 minutter"],["3 minutes","3 minutter"],["6 minutes","6 minutter"],["4 minutes","4 minutter"]],
+e:"Kata and Bunkai together may last 5 minutes. Exceeding the limit leads to disqualification.",ed:"Kata og bunkai må tilsammen vare 5 minutter. Overskrides tiden, diskvalificeres holdet.",r:"Art. 3.5.6 / 5.8.9"},
+
+{q:"When is Bunkai performed?",d:"Hvornår udføres bunkai?",
+o:[["In Team Kata medal matches","I holdkata-kampe om medaljer"],["In every Team Kata round","I alle holdkata-runder"],["In individual finals","I individuelle finaler"],["Only in the round-robin phase","Kun i puljespillet"]],
+e:"Only in the matches for medals does the team follow its kata with a demonstration of its meaning (Bunkai).",ed:"Kun i medaljekampene skal holdet efter kataen vise dens betydning (bunkai).",r:"Art. 3.5.4"},
+
+{q:"What happens between the Kata and the Bunkai?",d:"Hvad sker der mellem kataen og bunkai?",
+o:[["Nothing – no bow, it is one performance","Intet – ingen hilsen, det er én præstation"],["The team bows to the judges","Holdet hilser på dommerne"],["A 30-second break","En pause på 30 sekunder"],["The team bows to each other","Holdet hilser på hinanden"]],
+e:"There is no bow between the Kata and the Bunkai. Both parts belong to the same performance.",ed:"Der hilses ikke mellem kata og bunkai. Begge dele er én samlet præstation.",r:"Art. 3.5.5"},
+
+{q:"A team performs a scissor takedown (Kani Basami) to the neck during Bunkai. What is the consequence?",d:"Et hold laver en saksefældning (kani basami) mod halsen under bunkai. Hvad er konsekvensen?",
+o:[["Disqualification","Diskvalifikation"],["A minor foul","En mindre fejl"],["Nothing, if well controlled","Intet, hvis den er kontrolleret"],["A warning first","Først en advarsel"]],
+e:"Jodan Kani Basami to the neck is prohibited and leads to disqualification. A scissor takedown to the body or legs is allowed.",ed:"Kani basami mod halsen er forbudt og giver diskvalifikation. En saksefældning mod krop eller ben er tilladt.",r:"Art. 3.5.9 / 5.8.10"},
+
+{q:"In Bunkai, how quickly must a downed athlete rise to one knee or stand up?",d:"Hvor hurtigt skal en nedlagt atlet i bunkai rejse sig på ét knæ eller stå op?",
+o:[["Within 2 seconds","Inden for 2 sekunder"],["Within 5 seconds","Inden for 5 sekunder"],["Within 10 seconds","Inden for 10 sekunder"],["Whenever the team wants","Når holdet ønsker det"]],
+e:"Playing unconscious is inappropriate. Staying down for more than 2 seconds is a foul.",ed:"Det er upassende at spille bevidstløs. At blive liggende i mere end 2 sekunder er en fejl.",r:"Art. 3.5.8 / 5.7.11"},
+
+{q:"The registered Kata name and number do not match. What counts?",d:"Det registrerede katanavn og -nummer passer ikke sammen. Hvad gælder?",
+o:[["The number on the official WKF Kata list","Nummeret på WKF's officielle kataliste"],["The name","Navnet"],["What the athlete says after the bow","Det atleten siger efter hilsenen"],["The Chief Judge decides","Overdommeren bestemmer"]],
+e:"If there is a discrepancy between number and name, the number from the official WKF Kata list prevails.",ed:"Ved uoverensstemmelse mellem nummer og navn er det nummeret på WKF's kataliste, der gælder.",r:"Art. 6.3 / Appendix 1"},
+
+{q:"How many judges are on the panel in the round-robin phase?",d:"Hvor mange dommere er der i panelet i puljespillet?",
+o:[["7","7"],["5","5"],["3","3"],["9","9"]],
+e:"Round-robin rounds use a panel of seven judges, chosen at random by a computer program.",ed:"I puljespillet bruges et panel på syv dommere, udtrukket tilfældigt af et computerprogram.",r:"Art. 4.1"},
+
+{q:"If manual judging with flags is used, how many judges are needed?",d:"Hvor mange dommere skal der til, hvis der dømmes manuelt med flag?",
+o:[["5","5"],["7","7"],["3","3"],["4","4"]],
+e:"Five judges are used: four at the corners of the tatami and a Head Judge at the side closest to the official table.",ed:"Der bruges fem dommere: fire i hjørnerne og en hoveddommer ved siden nærmest det officielle bord.",r:"Art. 4.9"},
+
+{q:"How many victory points does a round-robin win give?",d:"Hvor mange sejrspoint giver en sejr i puljespillet?",
+o:[["3, and draws are not allowed","3, og uafgjort er ikke muligt"],["2, and 1 for a draw","2, og 1 for uafgjort"],["1","1"],["3, and 1 for a draw","3, og 1 for uafgjort"]],
+e:"The winner earns 3 victory points and the loser 0. In Kata there are no draws.",ed:"Vinderen får 3 sejrspoint og taberen 0. I kata findes uafgjort ikke.",r:"Art. 5.5.2"},
+
+{q:"How should judges treat theatrics such as stamping the feet or slapping the chest or Karategi?",d:"Hvordan skal dommerne vurdere teatralsk opførsel som at stampe eller slå sig på brystet eller dragten?",
+o:[["As a very serious foul, like a major loss of balance","Som en meget alvorlig fejl, ligesom et stort balancetab"],["As acceptable if it is part of the style","Som acceptabelt, hvis det hører til stilarten"],["As a minor foul","Som en mindre fejl"],["As immediate disqualification the first time","Som øjeblikkelig diskvalifikation første gang"]],
+e:"Theatrics are penalised on the same level as a major loss of balance. Persistent and obvious repetition leads to disqualification.",ed:"Teatralsk opførsel straffes som et stort balancetab. Vedvarende og tydelig gentagelse giver diskvalifikation.",r:"Art. 5.7.6 / 5.8.6"},
+
+{q:"The athlete's belt falls off completely during the performance. What is the result?",d:"Atletens bælte falder helt af under præstationen. Hvad er resultatet?",
+o:[["Disqualification","Diskvalifikation"],["A minor foul","En mindre fejl"],["No consequence","Ingen konsekvens"],["One minute to fix it","Ét minut til at rette det"]],
+e:"A belt falling off means disqualification. A belt that only slips off the hips is a foul.",ed:"Et bælte, der falder af, giver diskvalifikation. Et bælte, der kun glider ned fra hofterne, er en fejl.",r:"Art. 5.8.8 / 5.7.8"},
+
+{q:"An athlete has a total loss of balance and must take a corrective step. What happens?",d:"En atlet mister balancen helt og må tage et korrigerende skridt. Hvad sker der?",
+o:[["Disqualification","Diskvalifikation"],["A minor foul","En mindre fejl"],["Nothing, if the Kata continues","Intet, hvis kataen fortsætter"],["The athlete may restart","Atleten må starte forfra"]],
+e:"A corrective step after a total loss of balance, or a fall, leads to disqualification. A minor loss of balance is only a foul.",ed:"Et korrigerende skridt efter fuldt balancetab eller et fald giver diskvalifikation. Et lille balancetab er kun en fejl.",r:"Art. 5.8.7 / 5.7.2"},
+
+{q:"What is the consequence of a distinct pause or stop in the performance?",d:"Hvad er konsekvensen af en tydelig pause eller et stop i præstationen?",
+o:[["Disqualification","Diskvalifikation"],["A minor foul","En mindre fejl"],["Nothing, if it looks intentional","Intet, hvis det ser bevidst ud"],["A deduction of exactly 0.5","Et fradrag på præcis 0,5"]],
+e:"A distinct pause or stop is on the list of reasons for disqualification.",ed:"En tydelig pause eller et stop står på listen over grunde til diskvalifikation.",r:"Art. 5.8.4"},
+
+{q:"What is the minimum age for the senior Kata categories?",d:"Hvad er minimumsalderen i seniorkategorierne i kata?",
+o:[["16 years","16 år"],["18 years","18 år"],["14 years","14 år"],["21 years","21 år"]],
+e:"Senior Kata starts at 16, while senior Kumite requires 18. Age is counted on the first day of the event.",ed:"Senior i kata starter ved 16 år, mens senior i kumite kræver 18 år. Alderen gælder på stævnets første dag.",r:"Art. 8.1.1–8.1.2"},
+
+{q:"What does disqualification by KIKEN mean?",d:"Hvad betyder diskvalifikation ved KIKEN?",
+o:[["Disqualified from that category, but may compete in others","Diskvalificeret i den kategori, men må deltage i andre"],["Disqualified from the entire tournament","Diskvalificeret fra hele stævnet"],["Loses only that bout","Taber kun den kamp"],["A 6-month suspension","Seks måneders karantæne"]],
+e:"Kiken is given when an athlete does not appear or chooses not to continue. It applies to that category only.",ed:"Kiken gives, når en atlet ikke møder op eller ikke vil fortsætte. Det gælder kun den kategori.",r:"Art. 6.4"},
+
+{q:"May an athlete wear glasses?",d:"Må en atlet bære briller?",
+o:[["No, but sport glasses or soft lenses are allowed at own risk","Nej, men sportsbriller eller bløde linser er tilladt på eget ansvar"],["Yes, normal glasses are allowed","Ja, almindelige briller er tilladt"],["No, and contact lenses are also forbidden","Nej, og kontaktlinser er også forbudt"],["Yes, if the judges approve","Ja, hvis dommerne godkender det"]],
+e:"Glasses are forbidden. Prescription sport glasses or soft contact lenses may be worn at the athlete's own risk.",ed:"Briller er forbudt. Sportsbriller med styrke eller bløde kontaktlinser må bruges på eget ansvar.",r:"Art. 2.2.4"},
+
+{q:"How is a Kata team composed?",d:"Hvordan er et katahold sammensat?",
+o:[["3 or 4 athletes, of whom 3 compete in each round","3 eller 4 atleter, hvoraf 3 deltager i hver runde"],["Exactly 3, no reserves","Præcis 3, ingen reserver"],["4 athletes who all compete","4 atleter, som alle deltager"],["5 athletes, 3 compete","5 atleter, 3 deltager"]],
+e:"A team has 3 or 4 athletes. With 4, any 3 may be used in any round. Teams are all-male or all-female.",ed:"Et hold har 3 eller 4 atleter. Med 4 kan alle tre vilkårlige bruges i hver runde. Holdene er rene herre- eller damehold.",r:"Art. 3.5.1 / 3.3.2"},
+
+{q:"Two athletes in a round-robin group have equal victory points. What decides first?",d:"To atleter i en pulje har lige mange sejrspoint. Hvad afgør det først?",
+o:[["The winner of the bout between them","Vinderen af kampen mellem dem"],["The highest world ranking","Den højeste verdensrangering"],["The most judges' votes in all bouts","Flest dommerstemmer i alle kampe"],["An extra Kata","En ekstra kata"]],
+e:"After victory points, the direct bout between the tied athletes decides. Next come total votes, world ranking and finally an extra kata.",ed:"Efter sejrspoint afgør den indbyrdes kamp. Derefter kommer samlede stemmer, verdensrangering og til sidst en ekstra kata.",r:"Art. 5.11"},
+
+{q:"What is a correct Kiai?",d:"Hvad er et korrekt kiai?",
+o:[["Short, concentrated and simultaneous with the technique","Kort, koncentreret og samtidig med teknikken"],["Long and as loud as possible","Langt og så højt som muligt"],["At least three per Kata","Mindst tre pr. kata"],["Just before the technique","Lige før teknikken"]],
+e:"An incorrect Kiai is a foul. It must be short, concentrated and delivered together with the technique.",ed:"Et forkert kiai er en fejl. Det skal være kort, koncentreret og komme samtidig med teknikken.",r:"Art. 5.7.7"},
+
+{q:"Which criterion is evaluated in Bunkai but NOT in the Kata itself?",d:"Hvilket kriterium vurderes i bunkai, men IKKE i selve kataen?",
+o:[["Control","Kontrol"],["Stances","Stande"],["Focus (Kime)","Fokus (kime)"],["Balance","Balance"]],
+e:"Bunkai is judged on Timing and distance (Maai) and Control instead of Timing and synchronisation and Correct breathing.",ed:"Bunkai vurderes på timing og afstand (maai) samt kontrol i stedet for timing og synkronisering samt korrekt vejrtrækning.",r:"Art. 5.6"},
+
+{q:"An athlete arrives with an irregular Karategi. How long do they have to fix it under the Kata rules?",d:"En atlet møder op i en dragt, der ikke overholder reglerne. Hvor lang tid er der til at rette det efter kata-reglerne?",
+o:[["One minute","Ét minut"],["Two minutes","To minutter"],["Five minutes","Fem minutter"],["No time – immediate disqualification","Ingen tid – øjeblikkelig diskvalifikation"]],
+e:"The Kata rules give one minute. The coach risks a coaching suspension of up to 6 months unless a WKF Controller checked the attire beforehand.",ed:"Kata-reglerne giver ét minut. Træneren risikerer op til 6 måneders karantæne, medmindre en WKF-kontrollant har godkendt dragten på forhånd.",r:"Art. 2.2.10"},
+
+{q:"Within what time must a completed protest form and fee be delivered after announcing the intent to protest?",d:"Inden for hvor lang tid skal en udfyldt protestformular og gebyr afleveres, efter man har meldt protest?",
+o:[["5 minutes","5 minutter"],["10 minutes","10 minutter"],["30 minutes","30 minutter"],["Before the end of the day","Inden dagens afslutning"]],
+e:"The form must be completed, signed and handed to the Tatami Manager with the fee within 5 minutes.",ed:"Formularen skal udfyldes, underskrives og afleveres til tatami-manageren med gebyr inden for 5 minutter.",r:"Art. 7.1.5"},
+
+{q:"Who is allowed to make an official protest?",d:"Hvem må indgive en officiel protest?",
+o:[["The athlete's coach or official representative","Atletens træner eller officielle repræsentant"],["The athlete","Atleten selv"],["Any member of the national federation","Ethvert medlem af forbundet"],["One of the judges","En af dommerne"]],
+e:"Only the coach or the official representative may protest, and never directly to the members of the refereeing panel.",ed:"Kun træneren eller den officielle repræsentant må protestere, og aldrig direkte over for dommerpanelet.",r:"Art. 7.1.1–7.1.2"},
+
+{q:"What is the penalty for excessive celebration, such as falling on one's knees after the performance?",d:"Hvad er straffen for overdreven jubel, fx at falde på knæ efter præstationen?",
+o:[["A fine equal to the protest fee","En bøde svarende til protestgebyret"],["Disqualification","Diskvalifikation"],["A verbal warning only","Kun en mundtlig advarsel"],["0.5 deducted from the score","0,5 trukket fra scoren"]],
+e:"Excessive celebration and political or religious expressions are prohibited and fined with an amount equal to the protest fee.",ed:"Overdreven jubel og politiske eller religiøse ytringer er forbudt og straffes med en bøde på størrelse med protestgebyret.",r:"Art. 5.9.1"},
+
+{q:"Which hair arrangement is permitted?",d:"Hvilken frisure-løsning er tilladt?",
+o:[["One or two discreet rubber bands on a single ponytail","Én eller to diskrete elastikker i en enkelt hestehale"],["A headband (Hachimaki)","Et pandebånd (hachimaki)"],["Metal hairgrips","Hårspænder af metal"],["Ribbons in the belt colour","Bånd i bæltets farve"]],
+e:"Hair slides, metal hairgrips, ribbons and beads are prohibited, and Hachimaki is not allowed. Rubber bands on a single ponytail are fine.",ed:"Hårspænder, metalnåle, bånd og perler er forbudt, og hachimaki er ikke tilladt. Elastikker i en enkelt hestehale er fint.",r:"Art. 2.2.5–2.2.6"}
+];
+
+const KUMITE = [
+{q:"What is a Yuko worth, and which technique typically scores it?",d:"Hvad er en yuko værd, og hvilken teknik giver typisk en yuko?",
+o:[["1 point – a punch (Tsuki) or strike (Uchi) to a scoring area","1 point – et slag (tsuki) eller stød (uchi) mod et scoringsområde"],["2 points – a body kick","2 point – et spark mod kroppen"],["3 points – a head kick","3 point – et spark mod hovedet"],["1 point – a sweep","1 point – et fej"]],
+e:"Yuko is 1 point, given for Tsuki or Uchi delivered to any of the scoring areas.",ed:"Yuko er 1 point og gives for tsuki eller uchi mod et af scoringsområderne.",r:"Kumite rules – scoring"},
+
+{q:"A clean Chudan Geri (body kick) scores what?",d:"Hvad giver et rent chudan geri (spark mod kroppen)?",
+o:[["Waza-ari – 2 points","Waza-ari – 2 point"],["Yuko – 1 point","Yuko – 1 point"],["Ippon – 3 points","Ippon – 3 point"],["No score","Ingen point"]],
+e:"Kicks to the body (Chudan Geri) score Waza-ari, worth 2 points.",ed:"Spark mod kroppen (chudan geri) giver waza-ari, som er 2 point værd.",r:"Kumite rules – scoring"},
+
+{q:"A clean Jodan Geri (head kick) scores what?",d:"Hvad giver et rent jodan geri (spark mod hovedet)?",
+o:[["Ippon – 3 points","Ippon – 3 point"],["Waza-ari – 2 points","Waza-ari – 2 point"],["Yuko – 1 point","Yuko – 1 point"],["A warning for contact","En advarsel for kontakt"]],
+e:"Kicks to the head (Jodan Geri) score Ippon, the highest score at 3 points.",ed:"Spark mod hovedet (jodan geri) giver ippon, den højeste score på 3 point.",r:"Kumite rules – scoring"},
+
+{q:"AKA sweeps AO to the mat and immediately scores with a punch. What is awarded?",d:"AKA fejer AO ned og scorer straks med et slag. Hvad gives der?",
+o:[["Ippon – 3 points","Ippon – 3 point"],["Yuko – 1 point","Yuko – 1 point"],["Waza-ari – 2 points","Waza-ari – 2 point"],["Nothing, punching a downed opponent is prohibited","Intet, det er forbudt at slå en liggende modstander"]],
+e:"Any technique against an opponent with a body part other than the feet in contact with the tatami scores Ippon.",ed:"Enhver teknik mod en modstander, der rører måtten med andet end fødderne, giver ippon.",r:"Kumite rules – Ippon"},
+
+{q:"An athlete deliberately attacks from one knee (Hiza-gamae) and is punched cleanly. What is the score?",d:"En atlet angriber bevidst fra ét knæ (hiza-gamae) og bliver ramt rent af et slag. Hvad er scoren?",
+o:[["Yuko – the downed-opponent Ippon does not apply","Yuko – reglen om ippon på liggende modstander gælder ikke"],["Ippon","Ippon"],["No score and a warning","Ingen point og en advarsel"],["Waza-ari","Waza-ari"]],
+e:"Hiza-gamae (one knee on the mat while executing a technique) is the exception to the Ippon rule for downed opponents, so a punch remains Yuko.",ed:"Hiza-gamae (ét knæ i måtten under en teknik) er undtagelsen fra ippon-reglen, så et slag forbliver yuko.",r:"Kumite rules – Ippon exception"},
+
+{q:"How long is a senior Kumite bout?",d:"Hvor lang er en kumitekamp for seniorer?",
+o:[["3 minutes for both men and women","3 minutter for både mænd og kvinder"],["3 minutes for men, 2 for women","3 minutter for mænd, 2 for kvinder"],["2 minutes","2 minutter"],["4 minutes","4 minutter"]],
+e:"Seniors and Under-21 fight 3 minutes, cadets and juniors 2 minutes, and U14 1.5 minutes – the same for both genders.",ed:"Seniorer og U21 kæmper 3 minutter, kadetter og juniorer 2 minutter, og U14 1,5 minut – ens for begge køn.",r:"Kumite rules – bout duration"},
+
+{q:"How long is a Kumite bout in the U14 category?",d:"Hvor lang er en kumitekamp i U14-kategorien?",
+o:[["1.5 minutes","1,5 minut"],["2 minutes","2 minutter"],["1 minute","1 minut"],["3 minutes","3 minutter"]],
+e:"U14 bouts last 1.5 minutes. Cadets and juniors fight 2 minutes.",ed:"U14-kampe varer 1,5 minut. Kadetter og juniorer kæmper 2 minutter.",r:"Kumite rules – bout duration"},
+
+{q:"What is Senshu?",d:"Hvad er senshu?",
+o:[["The advantage of scoring the first unopposed point","Fordelen ved at score det første point uden modsvar"],["The referee's deciding vote in a 2–2 tie","Dommerens afgørende stemme ved 2–2"],["One minute of extra time","Et minuts ekstra tid"],["A warning for passivity","En advarsel for passivitet"]],
+e:"Senshu goes to the athlete who scores the first unopposed point. With equal scores at the end, Senshu decides the bout.",ed:"Senshu gives til den atlet, der scorer det første point uden modsvar. Ved lige score til sidst afgør senshu kampen.",r:"Kumite rules – Senshu"},
+
+{q:"How can an athlete lose Senshu?",d:"Hvordan kan en atlet miste senshu?",
+o:[["By receiving a warning for avoiding combat during Ato Shibaraku","Ved at få en advarsel for at undgå kamp under ato shibaraku"],["By receiving any Chui in the first minute","Ved at få en hvilken som helst chui i første minut"],["When the opponent scores a Yuko","Når modstanderen scorer en yuko"],["When their own coach's video review fails","Når egen træners videoanmodning afvises"]],
+e:"Senshu is removed for a warning for avoiding combat (such as running away) in the last 15 seconds, or after a successful video review by the opponent.",ed:"Senshu fjernes ved en advarsel for at undgå kamp (fx at løbe væk) i de sidste 15 sekunder eller efter modstanderens succesfulde videoanmodning.",r:"Kumite rules – Senshu"},
+
+{q:"What is Ato Shibaraku?",d:"Hvad er ato shibaraku?",
+o:[["The last 15 seconds of the bout","De sidste 15 sekunder af kampen"],["The last 10 seconds","De sidste 10 sekunder"],["The last 30 seconds","De sidste 30 sekunder"],["The last minute","Det sidste minut"]],
+e:"Ato Shibaraku is the final 15 seconds of the bout, where special rules on avoiding combat and passivity apply.",ed:"Ato shibaraku er de sidste 15 sekunder, hvor der gælder særlige regler om at undgå kamp og passivitet.",r:"Kumite rules – Ato Shibaraku"},
+
+{q:"What is the minimum warning for running away or wasting time during Ato Shibaraku?",d:"Hvad er den mindste advarsel for at løbe væk eller spille på tid under ato shibaraku?",
+o:[["Hansoku Chui","Hansoku chui"],["Chui-1","Chui-1"],["Chui-2","Chui-2"],["A verbal reminder","En mundtlig påmindelse"]],
+e:"Avoiding combat in the last 15 seconds is punished with at least Hansoku Chui.",ed:"At undgå kamp i de sidste 15 sekunder straffes med mindst hansoku chui.",r:"Kumite rules – Ato Shibaraku"},
+
+{q:"An athlete already has Chui-3. What is the next step in the single line of warnings?",d:"En atlet har allerede chui-3. Hvad er næste trin i den samlede advarselsrække?",
+o:[["Hansoku Chui","Hansoku chui"],["Hansoku","Hansoku"],["Chui-4","Chui-4"],["Shikkaku","Shikkaku"]],
+e:"The line is Chui-1, Chui-2, Chui-3, Hansoku Chui and finally Hansoku (disqualification from the bout).",ed:"Rækken er chui-1, chui-2, chui-3, hansoku chui og til sidst hansoku (diskvalifikation fra kampen).",r:"Kumite rules – warnings and penalties"},
+
+{q:"Which disqualification removes the athlete from the ENTIRE tournament?",d:"Hvilken diskvalifikation fjerner atleten fra HELE stævnet?",
+o:[["Shikkaku","Shikkaku"],["Hansoku","Hansoku"],["Kiken","Kiken"],["Hansoku Chui","Hansoku chui"]],
+e:"Hansoku covers the bout, Kiken the whole category, and Shikkaku the entire tournament.",ed:"Hansoku gælder kampen, kiken hele kategorien og shikkaku hele stævnet.",r:"Kumite rules – disqualification"},
+
+{q:"In a Hantei decision, the four judges vote 2–2. What happens?",d:"Ved en hantei-afgørelse stemmer de fire dommere 2–2. Hvad sker der?",
+o:[["The referee breaks the tie","Hoveddommeren afgør stemmeligheden"],["Extra time is fought","Der kæmpes ekstra tid"],["It is always Hikiwake","Det er altid hikiwake"],["The higher-ranked athlete wins","Den højest rangerede atlet vinder"]],
+e:"The four judges vote first. 4–0 and 3–1 stand, but at 2–2 the referee (Shushin) casts the deciding vote.",ed:"De fire dommere stemmer først. 4–0 og 3–1 står ved magt, men ved 2–2 afgør hoveddommeren (shushin).",r:"Kumite rules – Hantei"},
+
+{q:"The bout ends with equal scores and no Senshu. What is checked first?",d:"Kampen ender med lige score og uden senshu. Hvad ser man på først?",
+o:[["Who scored more Ippon","Hvem der har scoret flest ippon"],["Who scored more Yuko","Hvem der har scoret flest yuko"],["Who has fewer warnings","Hvem der har færrest advarsler"],["Who is higher ranked","Hvem der er højest rangeret"]],
+e:"First the higher number of Ippon, then the higher number of Waza-ari. If still tied, it goes to Hantei (or Hikiwake where allowed).",ed:"Først flest ippon, derefter flest waza-ari. Står det stadig lige, går det til hantei (eller hikiwake, hvor det er muligt).",r:"Kumite rules – decision"},
+
+{q:"How many judges (Fukushin) sit on the Kumite refereeing panel?",d:"Hvor mange sidedommere (fukushin) er der i kumite-dommerpanelet?",
+o:[["4","4"],["2","2"],["3","3"],["5","5"]],
+e:"The panel has 1 referee (Shushin) and 4 judges (Fukushin), plus a Match Supervisor (Kansa), a Score Supervisor and a Video Review Judge.",ed:"Panelet består af 1 hoveddommer (shushin) og 4 sidedommere (fukushin) samt en kampleder (kansa), en scoreansvarlig og en videodommer.",r:"Kumite rules – refereeing panel"},
+
+{q:"How many judges must show the same scoring signal for a point to be awarded?",d:"Hvor mange dommere skal vise samme pointsignal, før der gives point?",
+o:[["At least 2","Mindst 2"],["1","1"],["At least 3","Mindst 3"],["All 4","Alle 4"]],
+e:"A score needs at least two judges signalling the same thing. Giving points is the judges' task.",ed:"Et point kræver, at mindst to dommere viser det samme. Det er sidedommernes opgave at give point.",r:"Kumite rules – awarding points"},
+
+{q:"What must a coach do when requesting Video Review?",d:"Hvad skal en træner gøre, når der anmodes om videogennemsyn?",
+o:[["Request Yuko, Waza-ari or Ippon and stand up","Anmode om yuko, waza-ari eller ippon og rejse sig op"],["Raise the card and remain seated","Løfte kortet og blive siddende"],["Ask for a warning against the opponent","Bede om en advarsel til modstanderen"],["Wait until the bout is over","Vente til kampen er slut"]],
+e:"From 2026 the coach requests a specific score level and must stand during the review. The level may be changed until the referee finishes the signal.",ed:"Fra 2026 anmoder træneren om et bestemt pointniveau og skal stå op under gennemsynet. Niveauet kan ændres, indtil dommeren har givet sit signal.",r:"Kumite rules – Video Review (new 2026)"},
+
+{q:"What is the maximum time for a Video Review?",d:"Hvad er den maksimale tid for et videogennemsyn?",
+o:[["30 seconds","30 sekunder"],["60 seconds","60 sekunder"],["15 seconds","15 sekunder"],["No limit","Ingen grænse"]],
+e:"After 30 seconds a decision must be made and announced.",ed:"Efter 30 sekunder skal der træffes og meddeles en afgørelse.",r:"Kumite rules – Video Review"},
+
+{q:"How much footage does the Video Review Judge normally evaluate?",d:"Hvor meget video gennemser videodommeren normalt?",
+o:[["The last 6 seconds before the bout was stopped","De sidste 6 sekunder, før kampen blev stoppet"],["The last 3 seconds","De sidste 3 sekunder"],["The last 15 seconds","De sidste 15 sekunder"],["The whole bout","Hele kampen"]],
+e:"The VRJ reviews the last 6 seconds at normal speed, possibly also in slow motion or zoom. Extra time can be added if needed.",ed:"Videodommeren ser de sidste 6 sekunder i normal hastighed og evt. i slowmotion eller zoom. Der kan lægges ekstra tid til.",r:"Kumite rules – Video Review"},
+
+{q:"A coach's Video Review request is rejected. What happens to the card?",d:"En træners videoanmodning bliver afvist. Hvad sker der med kortet?",
+o:[["It is taken away","Det bliver taget fra træneren"],["The coach keeps it","Træneren beholder det"],["The athlete gets a warning","Atleten får en advarsel"],["The coach loses all cards for the tournament","Træneren mister alle kort resten af stævnet"]],
+e:"A successful request gives the point and the card remains. An unsuccessful one gives no point and the card is removed.",ed:"En succesfuld anmodning giver point, og kortet bliver. En afvist anmodning giver ingen point, og kortet fjernes.",r:"Kumite rules – Video Review"},
+
+{q:"In round-robin, a bout ends in a draw where points were scored. How many victory points does each athlete get?",d:"I puljespil ender en kamp uafgjort, hvor der er scoret point. Hvor mange sejrspoint får hver atlet?",
+o:[["1","1"],["0","0"],["2","2"],["3","3"]],
+e:"A win gives 3 points, a draw with points scored gives 1 each, and a 0–0 draw gives 0.",ed:"En sejr giver 3 point, uafgjort med scoringer giver 1 til hver, og 0–0 giver 0.",r:"Kumite rules – round-robin"},
+
+{q:"An athlete receives Hansoku in a round-robin bout. How is the score set?",d:"En atlet får hansoku i en puljekamp. Hvordan sættes scoren?",
+o:[["Offender 0, opponent the higher of 4 or their earned points","Overtræderen 0, modstanderen det højeste af 4 eller egne point"],["Offender 0, opponent 8","Overtræderen 0, modstanderen 8"],["Both keep their scores","Begge beholder deres point"],["Offender 0, opponent 3","Overtræderen 0, modstanderen 3"]],
+e:"The offender's score is set to zero, and the opponent gets 4 points or the points earned by techniques, whichever is higher.",ed:"Overtræderens score sættes til nul, og modstanderen får 4 point eller de point, der er scoret med teknikker – det højeste.",r:"Kumite rules – round-robin"},
+
+{q:"An athlete stays lying flat on the floor after a technique. What does the referee do?",d:"En atlet bliver liggende fladt på gulvet efter en teknik. Hvad gør hoveddommeren?",
+o:[["Calls Yame and the doctor, and counts to ten in English","Siger yame, tilkalder lægen og tæller til ti på engelsk"],["Waits 3 minutes before acting","Venter 3 minutter, før der gøres noget"],["Declares Hikiwake","Erklærer hikiwake"],["Lets the coach decide","Lader træneren bestemme"]],
+e:"The 10-second rule: Yame, call the doctor and start counting. The doctor examines the athlete in every case where counting starts.",ed:"10-sekundersreglen: yame, tilkald lægen og begynd at tælle. Lægen undersøger atleten, hver gang der tælles.",r:"Kumite rules – 10-second rule"},
+
+{q:"How much time is allowed for medical treatment of an injured athlete?",d:"Hvor meget tid er der til lægebehandling af en skadet atlet?",
+o:[["3 minutes","3 minutter"],["1 minute","1 minut"],["5 minutes","5 minutter"],["10 minutes","10 minutter"]],
+e:"The Tatami Manager starts a 3-minute count. After that the referee decides between unfit to fight or an extension.",ed:"Tatami-manageren starter en nedtælling på 3 minutter. Derefter afgør dommeren, om atleten er uegnet, eller om tiden forlænges.",r:"Kumite rules – injuries"},
+
+{q:"The doctor says an athlete cannot continue. Can the referee let them fight?",d:"Lægen siger, at en atlet ikke kan fortsætte. Kan dommeren lade atleten kæmpe?",
+o:[["No, never","Nej, aldrig"],["Yes, if the athlete wants to","Ja, hvis atleten ønsker det"],["Yes, if the coach agrees","Ja, hvis træneren er enig"],["Yes, after 3 minutes of rest","Ja, efter 3 minutters hvile"]],
+e:"If the doctor says yes, the referee can still say no. If the doctor says no, the referee can never say yes.",ed:"Siger lægen ja, kan dommeren stadig sige nej. Siger lægen nej, kan dommeren aldrig sige ja.",r:"Kumite rules – injuries"},
+
+{q:"What is the normal resting time between bouts?",d:"Hvad er den normale hviletid mellem kampe?",
+o:[["Equal to the duration of a bout","Lig med en kamps varighed"],["Always 5 minutes","Altid 5 minutter"],["1 minute","1 minut"],["Twice the bout duration","Dobbelt så lang som en kamp"]],
+e:"The rest equals the bout duration. When equipment and colour must be changed, the athlete gets 5 minutes.",ed:"Hvilen svarer til kampens varighed. Skal udstyr og farve skiftes, får atleten 5 minutter.",r:"Kumite rules – resting time"},
+
+{q:"Under the Kumite rules, how long does an athlete with unregulated equipment get to fix it?",d:"Hvor lang tid får en atlet med ulovligt udstyr til at rette det efter kumite-reglerne?",
+o:[["Two minutes","To minutter"],["One minute","Ét minut"],["Five minutes","Fem minutter"],["Ten minutes","Ti minutter"]],
+e:"Kumite allows two minutes, and the coach risks a suspension of up to 6 months unless a WKF Controller checked the equipment.",ed:"I kumite gives der to minutter, og træneren risikerer op til 6 måneders karantæne, medmindre en WKF-kontrollant har tjekket udstyret.",r:"Kumite rules – attire"},
+
+{q:"A male athlete is asked before the bout and confirms he wears a groin guard, but he does not. What happens?",d:"En mandlig atlet bliver spurgt før kampen og bekræfter, at han har skridtbeskytter på, men det har han ikke. Hvad sker der?",
+o:[["Shikkaku","Shikkaku"],["Mubobi warning and two minutes to fix it","Mubobi-advarsel og to minutter til at rette det"],["Nothing","Intet"],["Chui-1","Chui-1"]],
+e:"Lying about it gives Shikkaku. If he was never asked, he gets two minutes to correct it and a warning for Mubobi.",ed:"At lyve om det giver shikkaku. Er han aldrig blevet spurgt, får han to minutter til at rette det og en advarsel for mubobi.",r:"Kumite rules – protective equipment"},
+
+{q:"When can a warning for passivity NOT be given?",d:"Hvornår kan der IKKE gives en advarsel for passivitet?",
+o:[["During Ato Shibaraku (the last 15 seconds)","Under ato shibaraku (de sidste 15 sekunder)"],["In the second minute","I andet minut"],["To an athlete who is behind on points","Til en atlet, der er bagud på point"],["After the first score of the bout","Efter kampens første point"]],
+e:"Passivity cannot be given in the first 15 seconds, during Ato Shibaraku, or to an athlete leading on points or Senshu. Calling Tsuzukete before passivity is mandatory.",ed:"Passivitet kan ikke gives i de første 15 sekunder, under ato shibaraku eller til en atlet, der fører på point eller senshu. Tsuzukete skal altid siges først.",r:"Kumite rules – passivity"},
+
+{q:"An athlete scores and then steps out of the area before Yame. What is the decision?",d:"En atlet scorer og træder derefter ud af området før yame. Hvad er afgørelsen?",
+o:[["The score is given and no Jogai","Pointet gives, og der er ingen jogai"],["Jogai and no score","Jogai og intet point"],["Both the score and Jogai","Både point og jogai"],["The bout is restarted with no decision","Kampen genstartes uden afgørelse"]],
+e:"A scoring technique delivered before exiting is awarded, with no Jogai. Without a score, the exit would be Jogai.",ed:"En scorende teknik før man træder ud giver point og ingen jogai. Uden point ville det være jogai.",r:"Kumite rules – Jogai"},
+
+{q:"Which of these is NOT one of the six scoring criteria?",d:"Hvilket af disse er IKKE et af de seks scoringskriterier?",
+o:[["A loud Kiai","Et højt kiai"],["Awareness (Zanshin)","Opmærksomhed (zanshin)"],["Correct distance","Korrekt afstand"],["Sporting attitude","Sportslig holdning"]],
+e:"The six criteria are good form, sporting attitude, vigorous application, awareness, good timing and correct distance.",ed:"De seks kriterier er god form, sportslig holdning, kraftfuld udførelse, opmærksomhed, god timing og korrekt afstand.",r:"Kumite rules – scoring criteria"},
+
+{q:"An athlete lands a technique but falls down right after, without any foul by the opponent. Is it a score?",d:"En atlet rammer med en teknik, men falder lige bagefter uden fejl fra modstanderen. Giver det point?",
+o:[["No – falling shows a lack of awareness","Nej – faldet viser manglende opmærksomhed"],["Yes, if the technique was clean","Ja, hvis teknikken var ren"],["Yes, but only Yuko","Ja, men kun yuko"],["Only after a video review","Kun efter videogennemsyn"]],
+e:"Falling after completing a technique, or turning away, is not maintaining awareness, unless the fall is caused by a foul by the opponent.",ed:"At falde efter en teknik, eller at vende sig væk, er ikke at bevare opmærksomheden, medmindre faldet skyldes modstanderens fejl.",r:"Kumite rules – scoring criterion 4"},
+
+{q:"Under the 2026 rules, may an athlete kick an opponent lying flat on the floor?",d:"Må en atlet efter 2026-reglerne sparke en modstander, der ligger fladt på gulvet?",
+o:[["No, it is prohibited behaviour","Nej, det er forbudt"],["Yes, it scores Ippon","Ja, det giver ippon"],["Yes, if it is controlled","Ja, hvis det er kontrolleret"],["Only to the body","Kun mod kroppen"]],
+e:"New in 2026: kicking techniques against a downed opponent lying flat on the floor are listed as prohibited behaviour.",ed:"Nyt i 2026: spark mod en modstander, der ligger fladt på gulvet, står nu på listen over forbudt adfærd.",r:"Kumite rules – prohibited behaviour (new 2026)"},
+
+{q:"What is the minimum age for the senior Kumite categories?",d:"Hvad er minimumsalderen i seniorkategorierne i kumite?",
+o:[["18 years","18 år"],["16 years","16 år"],["21 years","21 år"],["17 years","17 år"]],
+e:"Senior Kumite requires 18 years, while senior Kata starts at 16.",ed:"Senior i kumite kræver 18 år, mens senior i kata starter ved 16 år.",r:"WKF rules Art. 8.1.2"},
+
+{q:"An athlete loses their gumshield for the third time in a bout. What happens?",d:"En atlet taber sin tandbeskytter for tredje gang i en kamp. Hvad sker der?",
+o:[["A warning or penalty","En advarsel eller straf"],["Nothing","Intet"],["A reminder","En påmindelse"],["Immediate Hansoku","Øjeblikkelig hansoku"]],
+e:"First time is fine, second time gives a reminder, and the third time gives a warning or penalty.",ed:"Første gang er i orden, anden gang gives en påmindelse, og tredje gang gives en advarsel eller straf.",r:"Kumite rules – gumshields"},
+
+{q:"What is the role of the Kansa (Match Supervisor)?",d:"Hvad er kansaens (kamplederens) rolle?",
+o:[["To stop the bout and instruct the referee about a breach of the rules","At stoppe kampen og vejlede dommeren om et regelbrud"],["To award points with a joystick","At give point med joystick"],["To decide on medical treatment","At bestemme over lægebehandling"],["To coach both athletes","At coache begge atleter"]],
+e:"The Kansa sits at the official table next to the Tatami Manager and stops the bout when a rule is contravened. Kansa does not rotate in team matches.",ed:"Kansaen sidder ved det officielle bord ved siden af tatami-manageren og stopper kampen ved regelbrud. Kansaen roterer ikke i holdkampe.",r:"Kumite rules – Kansa"},
+
+{q:"An athlete performs a serious simulation of an injury. What is the consequence?",d:"En atlet simulerer en skade på en alvorlig måde. Hvad er konsekvensen?",
+o:[["Shikkaku directly","Shikkaku direkte"],["Chui-1","Chui-1"],["Nothing, only exaggeration is penalised","Intet, kun overdrivelse straffes"],["A 3-minute break","En pause på 3 minutter"]],
+e:"Feigning is scaled: any instance gives Chui, an obvious display gives Hansoku Chui, and a more serious simulation gives Shikkaku directly.",ed:"Simulation trappes op: et enkelt tilfælde giver chui, en tydelig simulation hansoku chui, og en mere alvorlig simulation giver direkte shikkaku.",r:"Kumite rules – feigning injury"},
+
+{q:"How many coaches may accompany a team in team events?",d:"Hvor mange trænere må følge et hold ved holdkonkurrencer?",
+o:[["Two, but only one in the coach box","To, men kun én i trænerboksen"],["One only","Kun én"],["Two, both in the coach box","To, begge i trænerboksen"],["As many as the federation registers","Så mange som forbundet tilmelder"]],
+e:"Two coaches are allowed. One sits in the coach box, the other sits with the team keeping order but not coaching.",ed:"Der må være to trænere. Den ene sidder i trænerboksen, den anden sidder ved holdet og holder ro, men coacher ikke.",r:"Kumite rules – coaches"}
+];
+
+/* ---------- state ---------- */
+const BANK = {kata:KATA, kumite:KUMITE};
+const NAMES = {kata:"Kata", kumite:"Kumite"};
+let len = "10", mode = "kata", round = [], idx = 0, correct = 0, misses = [];
+let best = {kata:null, kumite:null}, canSave = true;
+
+const $ = id => document.getElementById(id);
+const shuffle = a => { const b=a.slice(); for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+const show = id => { document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active", s.id===id)); window.scrollTo(0,0); };
+
+/* ---------- persistence (only where the host provides storage) ---------- */
+async function loadBest(){
+  if(!window.storage) return;
+  try{
+    const r = await window.storage.get("karate-best", false);
+    best = Object.assign(best, JSON.parse(r.value));
+  }catch(err){
+    if(err && err.code === "read_failed") canSave = false;
+  }
+  paintHome();
+}
+async function saveBest(){
+  if(!window.storage || !canSave) return;
+  try{ await window.storage.set("karate-best", JSON.stringify(best), false); }catch(err){}
+}
+
+/* ---------- home ---------- */
+function paintHome(){
+  $("kataCount").textContent = KATA.length + " spørgsmål";
+  $("kumiteCount").textContent = KUMITE.length + " spørgsmål";
+  $("kataBest").textContent = best.kata!=null ? best.kata+" %" : "–";
+  $("kumiteBest").textContent = best.kumite!=null ? best.kumite+" %" : "–";
+  document.body.classList.remove("kumite");
+}
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{
+  len = b.dataset.len;
+  document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed", x===b));
+}));
+document.querySelectorAll(".belt").forEach(b=>b.addEventListener("click",()=>start(b.dataset.mode)));
+
+/* ---------- quiz ---------- */
+function start(m){
+  mode = m;
+  document.body.classList.toggle("kumite", m==="kumite");
+  const pool = shuffle(BANK[m]);
+  const n = len==="all" ? pool.length : Math.min(+len, pool.length);
+  round = pool.slice(0,n).map(q=>({q, order:shuffle([0,1,2,3])}));
+  idx = 0; correct = 0; misses = [];
+  $("modeName").textContent = NAMES[m];
+  show("quiz");
+  render();
+}
+
+function render(){
+  const {q, order} = round[idx];
+  $("counter").textContent = (idx+1) + " / " + round.length;
+  $("bar").style.width = (idx/round.length*100) + "%";
+  $("qEn").textContent = q.q;
+  $("qDa").textContent = q.d;
+  const box = $("opts"); box.innerHTML = "";
+  order.forEach((oi, pos)=>{
+    const b = document.createElement("button");
+    b.className = "opt"; b.dataset.oi = oi;
+    b.innerHTML = '<span class="letter">'+"ABCD"[pos]+'</span><span><span class="t-en"></span><span class="t-da" lang="da"></span></span>';
+    b.querySelector(".t-en").textContent = q.o[oi][0];
+    b.querySelector(".t-da").textContent = q.o[oi][1];
+    b.addEventListener("click", ()=>answer(b, oi));
+    box.appendChild(b);
+  });
+  $("feedback").className = "feedback";
+  $("dock").classList.remove("show");
+}
+
+function answer(btn, oi){
+  const {q} = round[idx];
+  const ok = oi === 0;
+  document.querySelectorAll(".opt").forEach(b=>{
+    b.disabled = true;
+    if(+b.dataset.oi === 0) b.classList.add("correct");
+    else if(b === btn) b.classList.add("wrong");
+    else b.classList.add("dim");
+  });
+  if(ok) correct++; else misses.push(q);
+  $("fbTitle").textContent = ok ? "Rigtigt" : "Forkert – det rigtige svar er markeret";
+  $("eEn").textContent = q.e;
+  $("eDa").textContent = q.ed;
+  $("ref").textContent = q.r;
+  $("feedback").className = "feedback show " + (ok ? "ok" : "bad");
+  $("nextBtn").textContent = idx === round.length-1 ? "Se resultat" : "Næste spørgsmål";
+  $("dock").classList.add("show");
+  $("bar").style.width = ((idx+1)/round.length*100) + "%";
+  setTimeout(()=>$("feedback").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"nearest"}), 60);
+}
+
+$("nextBtn").addEventListener("click", ()=>{
+  if(idx < round.length-1){ idx++; render(); window.scrollTo(0,0); }
+  else finish();
+});
+$("quitBtn").addEventListener("click", ()=>{
+  if(confirm("Vil du afslutte runden? Dine svar gemmes ikke.")){ $("dock").classList.remove("show"); paintHome(); show("home"); }
+});
+
+/* ---------- result ---------- */
+function finish(){
+  $("dock").classList.remove("show");
+  const pct = Math.round(correct/round.length*100);
+  if(best[mode]==null || pct > best[mode]){ best[mode] = pct; saveBest(); }
+  $("score").innerHTML = correct + '<small> / ' + round.length + '</small>';
+  let v, vd;
+  if(pct===100){ v="Perfect – you know the rules."; vd="Perfekt – du kan reglerne."; }
+  else if(pct>=80){ v="Very good. Just a few details left."; vd="Meget godt. Kun få detaljer tilbage."; }
+  else if(pct>=60){ v="Good. Review the questions below."; vd="Godt. Gennemgå spørgsmålene herunder."; }
+  else { v="Keep training – the rules take practice."; vd="Bliv ved med at træne – reglerne kræver øvelse."; }
+  $("verdict").textContent = v;
+  $("verdictDa").textContent = vd + " (" + pct + " %)";
+  const rv = $("review"); rv.innerHTML = "";
+  if(misses.length){
+    const h = document.createElement("h3"); h.textContent = "Spørgsmål du svarede forkert på"; rv.appendChild(h);
+    misses.forEach(q=>{
+      const d = document.createElement("div"); d.className = "miss";
+      d.innerHTML = '<p class="mq"></p><p class="ma"></p><p class="mr"></p>';
+      d.querySelector(".mq").textContent = q.q;
+      d.querySelector(".ma").textContent = "✓ " + q.o[0][0] + " / " + q.o[0][1];
+      d.querySelector(".mr").textContent = q.r;
+      rv.appendChild(d);
+    });
+  }
+  show("result");
+}
+$("againBtn").addEventListener("click", ()=>start(mode));
+$("homeBtn").addEventListener("click", ()=>{ paintHome(); show("home"); });
+
+paintHome();
+loadBest();
+
+/* offline support when hosted online */
+if("serviceWorker" in navigator && location.protocol==="https:"){
+  addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>

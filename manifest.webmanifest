@@ -1,0 +1,19 @@
+{
+  "name": "Karate Regelquiz – WKF 2026",
+  "short_name": "Regelquiz",
+  "description": "Quiz om WKF's kata- og kumiteregler 2026. Spørgsmål på engelsk med dansk oversættelse.",
+  "lang": "da",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F2F5F9",
+  "theme_color": "#1663B5",
+  "categories": ["education", "sports"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
